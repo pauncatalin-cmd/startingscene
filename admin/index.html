@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>KIP ZONE — Link curat</title>
+  <link rel="icon" href="../assets/kip-emblem.png">
+  <link rel="stylesheet" href="../creator/scene-view.css">
+  <link rel="stylesheet" href="../creator/creator.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <a class="mark" href="https://kipzone.ro/">KIP <span>ZONE</span></a>
+      <a class="site" href="../creator/">Studio</a>
+    </header>
+    <p class="kicker">KIP / ADMIN</p>
+    <h1>LINKUL CURAT.</h1>
+    <p class="lead">Pagina nu este legată din studio. După plată, lipește mesajul de pe WhatsApp. Dacă logo-ul a venit ca fișier, încarcă-l aici. Copiază linkul în OBS sau TikTok Live Studio, Browser Source, 1080 × 1920. Linkul nu are watermark.</p>
+
+    <section class="panel">
+      <h2>1. Mesajul</h2>
+      <div class="field">
+        <label for="paste">Mesajul cu codul KIP1</label>
+        <textarea id="paste" placeholder="Lipește mesajul primit pe WhatsApp"></textarea>
+      </div>
+      <h2>2. Logo, dacă a venit separat</h2>
+      <div class="logo-actions">
+        <button type="button" class="btn ghost" id="pick">Încarcă logo-ul</button>
+        <input id="file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+      </div>
+      <p class="note" id="fileNote"></p>
+      <div class="order-actions">
+        <button type="button" class="btn primary" id="build">Generează linkul curat</button>
+        <button type="button" class="btn ghost" id="copy" hidden>Copiază linkul</button>
+      </div>
+      <p class="note" id="notice"></p>
+      <textarea id="url" readonly hidden></textarea>
+      <p class="note" id="placement"></p>
+    </section>
+
+    <section class="panel" id="previewPanel" hidden>
+      <h2>Așa arată linkul</h2>
+      <div class="frame-wrap" id="frameWrap">
+        <iframe id="frame" title="Scena fără watermark"></iframe>
+      </div>
+    </section>
+    <p class="foot"><a href="https://kipzone.ro/">kipzone.ro</a></p>
+  </div>
+  <script type="module" src="admin.js"></script>
+</body>
+</html>

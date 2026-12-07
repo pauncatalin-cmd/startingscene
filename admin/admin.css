@@ -1,0 +1,17 @@
+h1 {
+  margin: 0 0 8px;
+  font: 900 italic 52px/0.9 'Barlow Condensed', Impact, sans-serif;
+}
+.frame-wrap {
+  width: min(100%, 320px);
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  background: #080a0b;
+}
+.frame-wrap iframe {
+  width: 1080px;
+  height: 1920px;
+  border: 0;
+  transform-origin: top left;
+}
+#url { margin-top: 10px; width: 100%; min-height: 88px; }

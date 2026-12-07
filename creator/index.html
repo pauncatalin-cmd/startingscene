@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KIP ZONE — Scene studio</title>
+  <meta name="theme-color" content="#080a0b">
+  <meta name="description" content="Alege scena Starting soon, Pauză sau Ending. Editezi textele, culorile și logo-ul, apoi comanzi pe WhatsApp. Format 1080 × 1920 pentru OBS și TikTok.">
+  <link rel="icon" href="../assets/kip-emblem.png">
+  <link rel="stylesheet" href="scene-view.css">
+  <link rel="stylesheet" href="creator.css">
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <a class="mark" href="https://kipzone.ro/">KIP <span>ZONE</span></a>
+      <a class="site" href="https://kipzone.ro/">kipzone.ro</a>
+    </header>
+
+    <div class="layout">
+      <section class="preview-wrap" aria-label="Previzualizare">
+        <div class="preview-bar"><span>Preview</span><strong data-price>15,00 €</strong></div>
+        <div id="stage"></div>
+        <p class="hint">1080 × 1920. Trage logo-ul după ce îl încarci.</p>
+      </section>
+
+      <div class="editor">
+        <p class="kicker">KIP / SCENE STUDIO</p>
+        <h1>SCENA TA.<span>ÎNAINTE DE LIVE.</span></h1>
+        <p class="lead">Starting soon, pauză sau ending. Același desen ca pe live, vertical 1080 × 1920, pentru TikTok Live Studio sau OBS.</p>
+
+        <section class="panel">
+          <h2>Scenă</h2>
+          <div class="scenes" role="radiogroup" aria-label="Alege scena">
+            <label class="scene-option"><input type="radio" name="scene" value="start" checked><span>Starting soon</span></label>
+            <label class="scene-option"><input type="radio" name="scene" value="pause"><span>Pauză</span></label>
+            <label class="scene-option"><input type="radio" name="scene" value="end"><span>Ending</span></label>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>Texte</h2>
+          <div class="field"><label for="title">Titlu</label><input id="title" maxlength="18" autocomplete="off" spellcheck="false"></div>
+          <div class="field"><label for="accent">Linia evidențiată</label><input id="accent" maxlength="18" autocomplete="off" spellcheck="false"></div>
+          <div class="field"><label for="subtitle">Subtitlu</label><input id="subtitle" maxlength="90" autocomplete="off"></div>
+          <div id="countBlock">
+            <label class="check"><input id="countdown" type="checkbox" checked><span>Numărătoare</span></label>
+            <div id="durationBlock">
+              <div class="grid2">
+                <div class="field"><label for="minutes">Minute</label><input id="minutes" type="number" min="0" max="90" step="1" inputmode="numeric" value="3"></div>
+                <div class="field"><label for="seconds">Secunde</label><input id="seconds" type="number" min="0" max="59" step="1" inputmode="numeric" value="0"></div>
+              </div>
+              <p class="clock" id="clock" aria-live="polite">03:00</p>
+            </div>
+          </div>
+          <div class="field" id="panelField"><label for="panel">Mesajul din panou</label><input id="panel" maxlength="64" autocomplete="off"></div>
+        </section>
+
+        <section class="panel">
+          <h2>Rețele</h2>
+          <p class="note">Lasă gol și rămâne „LINK ÎN BIO”. Completează doar conturile pe care le vrei pe scenă.</p>
+          <div class="field"><label for="tiktok">TikTok</label><input id="tiktok" maxlength="32" placeholder="opțional" autocomplete="off" spellcheck="false"></div>
+          <div class="field"><label for="kick">Kick</label><input id="kick" maxlength="32" placeholder="opțional" autocomplete="off" spellcheck="false"></div>
+          <div class="field"><label for="youtube">YouTube</label><input id="youtube" maxlength="32" placeholder="opțional" autocomplete="off" spellcheck="false"></div>
+        </section>
+
+        <section class="panel">
+          <h2>Culori</h2>
+          <p class="note">Fiecare culoare e numită după ce colorează.</p>
+          <div class="colors">
+            <label class="color-field"><span>Titlul evidențiat și chenarele</span><input type="color" data-color="accent" aria-label="Titlul evidențiat și chenarele"></label>
+            <label class="color-field"><span>Textul principal</span><input type="color" data-color="text" aria-label="Textul principal"></label>
+            <label class="color-field"><span>Textul secundar</span><input type="color" data-color="muted" aria-label="Textul secundar"></label>
+            <label class="color-field"><span>Linia din stânga</span><input type="color" data-color="left" aria-label="Linia din stânga"></label>
+            <label class="color-field"><span>Linia din dreapta</span><input type="color" data-color="right" aria-label="Linia din dreapta"></label>
+            <label class="color-field"><span>Fundalul</span><input type="color" data-color="bg" aria-label="Fundalul"></label>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>Logo</h2>
+          <p class="note">Încarcă imaginea, apoi trage-o în preview. Când e selectată, trage de punctul auriu, ciupește cu două degete sau folosește mărimea. Nu apare chenar.</p>
+          <div class="logo-actions">
+            <button type="button" class="btn ghost" id="logoPick">Încarcă un logo</button>
+            <input id="logoFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+          </div>
+          <label class="range">Opacitate <input id="opacity" type="range" min="0" max="100" value="100" disabled></label>
+          <label class="range">Mărime <input id="size" type="range" min="64" max="1000" value="420" disabled></label>
+          <button type="button" class="btn ghost" id="removeLogo" hidden>Elimină logo-ul</button>
+          <p class="note" id="logoNote"></p>
+        </section>
+
+        <section class="panel">
+          <h2>Comandă</h2>
+          <p class="lead">Prețul este <strong data-price>15,00 €</strong>. Preview-ul are un watermark PREVIEW. Linkul curat, fără watermark, îl primești după plată.</p>
+          <div class="field">
+            <label for="name">Numele tău</label>
+            <input id="name" maxlength="40" autocomplete="name">
+            <p class="error" id="nameError" hidden></p>
+          </div>
+          <div class="field">
+            <label for="phone">Telefon</label>
+            <input id="phone" maxlength="24" autocomplete="tel" inputmode="tel">
+            <p class="error" id="phoneError" hidden></p>
+          </div>
+          <div class="field">
+            <label for="notes">Alte cerințe</label>
+            <textarea id="notes" maxlength="400" placeholder="Ora, o idee, un text special."></textarea>
+          </div>
+          <div class="order-actions">
+            <button type="button" class="btn primary" id="order">Comandă pe WhatsApp</button>
+            <button type="button" class="btn ghost" id="reset">Resetează</button>
+          </div>
+          <div class="fallback" id="fallback" hidden>
+            <p class="note">Dacă WhatsApp nu s-a deschis, copiază mesajul și trimite-l manual.</p>
+            <textarea id="fallbackText" readonly></textarea>
+          </div>
+          <details class="delivery">
+            <summary>Ce primești</summary>
+            <p>După plată primești linkul de Browser Source, 1080 × 1920, fără textul PREVIEW. Îl pui în OBS sau TikTok Live Studio. Pagina aceasta nu afișează linkul fără watermark.</p>
+            <p>Dacă logo-ul e prea mare pentru link, îl trimiți ca fișier pe WhatsApp. Poziția rămâne în comandă.</p>
+          </details>
+          <p class="status" id="status" aria-live="polite">Modificările se salvează automat pe acest dispozitiv.</p>
+        </section>
+
+        <nav class="socials" aria-label="KIP ZONE">
+          <a href="https://www.tiktok.com/@kip.ro" target="_blank" rel="noopener noreferrer">TikTok</a>
+          <a href="https://kick.com/kipzone" target="_blank" rel="noopener noreferrer">Kick</a>
+          <a href="https://www.youtube.com/@kipanu" target="_blank" rel="noopener noreferrer">YouTube</a>
+        </nav>
+      </div>
+    </div>
+
+    <footer class="foot"><a href="https://kipzone.ro/">kipzone.ro</a></footer>
+  </div>
+  <noscript><p style="color:#f6f3e9;text-align:center">Studio-ul are nevoie de JavaScript.</p></noscript>
+  <script type="module" src="creator.js"></script>
+</body>
+</html>
