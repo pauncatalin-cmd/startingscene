@@ -1,4 +1,4 @@
-import { packLogo } from './config.js?v=pack-20261207';
+import { packLogo } from './config.js?v=marks-20261207';
 
 function loadImage(src) {
   return new Promise((resolve, reject) => {

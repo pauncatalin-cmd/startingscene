@@ -1,5 +1,5 @@
-import { decodeToken, defaultLogoBox, sceneUrl } from '../creator/config.js?v=pack-20261207';
-import { prepareLogo } from '../creator/logo.js?v=pack-20261207';
+import { decodeToken, defaultLogoBox, sceneUrl } from '../creator/config.js?v=marks-20261207';
+import { prepareLogo } from '../creator/logo.js?v=marks-20261207';
 
 const $ = (id) => document.getElementById(id);
 let file = null;

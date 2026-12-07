@@ -7,8 +7,8 @@
   <meta name="theme-color" content="#080a0b">
   <meta name="description" content="Alege scena Starting soon, Pauză sau Ending, orizontal pentru YouTube și Kick sau vertical pentru TikTok. Editezi textele, culorile și logo-ul, apoi comanzi pe WhatsApp.">
   <link rel="icon" href="../assets/kip-emblem.png">
-  <link rel="stylesheet" href="scene-view.css?v=pack-20261207">
-  <link rel="stylesheet" href="creator.css?v=pack-20261207">
+  <link rel="stylesheet" href="scene-view.css?v=marks-20261207">
+  <link rel="stylesheet" href="creator.css?v=marks-20261207">
 </head>
 <body>
   <div class="page">
@@ -63,11 +63,19 @@
             </div>
           </div>
           <div class="field" id="panelField"><label for="panel">Mesajul din panou</label><input id="panel" maxlength="64" autocomplete="off"></div>
+          <div class="field"><label for="brand">Nume din antet (opțional)</label><input id="brand" maxlength="24" autocomplete="off" spellcheck="false"></div>
+          <div class="field"><label for="tag">Slogan din antet (opțional)</label><input id="tag" maxlength="32" autocomplete="off" spellcheck="false"></div>
+          <div class="field"><label for="eyebrow">Linia de deasupra titlului (opțional)</label><input id="eyebrow" maxlength="42" autocomplete="off" spellcheck="false"></div>
+          <div class="field"><label for="foot1">Rândul de jos (opțional)</label><input id="foot1" maxlength="48" autocomplete="off" spellcheck="false"></div>
+          <div class="field"><label for="foot2">Rândul de jos, evidențiat (opțional)</label><input id="foot2" maxlength="48" autocomplete="off" spellcheck="false"></div>
+          <div class="field"><label for="corner">Text colț dreapta jos (opțional)</label><input id="corner" maxlength="32" placeholder="gol = nu se afișează" autocomplete="off" spellcheck="false"></div>
         </section>
 
         <section class="panel">
           <h2>Rețele</h2>
-          <p class="note">Lasă gol și rămâne „LINK ÎN BIO”. Completează doar conturile pe care le vrei pe scenă.</p>
+          <p class="note">Lasă gol și rândul dispare. Completează doar conturile pe care le vrei pe scenă.</p>
+          <div class="field"><label for="socialLabel">Linie mică, dacă nu pui conturi (opțional)</label><input id="socialLabel" maxlength="42" autocomplete="off" spellcheck="false"></div>
+          <div class="field"><label for="socialText">Textul din rând, dacă nu pui conturi (opțional)</label><input id="socialText" maxlength="42" autocomplete="off" spellcheck="false"></div>
           <div class="field"><label for="tiktok">TikTok</label><input id="tiktok" maxlength="32" placeholder="opțional" autocomplete="off" spellcheck="false"></div>
           <div class="field"><label for="kick">Kick</label><input id="kick" maxlength="32" placeholder="opțional" autocomplete="off" spellcheck="false"></div>
           <div class="field"><label for="youtube">YouTube</label><input id="youtube" maxlength="32" placeholder="opțional" autocomplete="off" spellcheck="false"></div>
@@ -143,6 +151,6 @@
     <footer class="foot"><a href="https://kipzone.ro/">kipzone.ro</a></footer>
   </div>
   <noscript><p style="color:#f6f3e9;text-align:center">Studio-ul are nevoie de JavaScript.</p></noscript>
-  <script type="module" src="creator.js?v=pack-20261207"></script>
+  <script type="module" src="creator.js?v=marks-20261207"></script>
 </body>
 </html>

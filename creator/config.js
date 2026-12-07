@@ -1,4 +1,4 @@
-import { PRICE_LABEL, WHATSAPP_NUMBER } from './price.js?v=pack-20261207';
+import { PRICE_LABEL, WHATSAPP_NUMBER } from './price.js?v=marks-20261207';
 
 export const STORAGE_KEY = 'kip-scene-studio-v1';
 export const LOGO_URL_BUDGET = 20000;
@@ -107,7 +107,21 @@ export const SCENE_DEFAULTS = {
   }
 };
 
-const LIMITS = { title: 18, accent: 18, subtitle: 90, panel: 64, handle: 32, name: 40, phone: 24, notes: 400 };
+const LIMITS = { title: 18, accent: 18, subtitle: 90, panel: 64, handle: 32, name: 40, phone: 24, notes: 400, corner: 32, brand: 24, tag: 32, eyebrow: 42, foot: 48, socialLine: 42 };
+
+const MARK_FIELDS = ['corner', 'brand', 'tag', 'eyebrow', 'foot1', 'foot2', 'socialLabel', 'socialText'];
+
+function emptyMarks() {
+  return { corner: '', brand: '', tag: '', eyebrow: '', foot1: '', foot2: '', socialLabel: '', socialText: '' };
+}
+
+function normalizeMarks(input) {
+  const src = input && typeof input === 'object' ? input : {};
+  const limits = { corner: LIMITS.corner, brand: LIMITS.brand, tag: LIMITS.tag, eyebrow: LIMITS.eyebrow, foot1: LIMITS.foot, foot2: LIMITS.foot, socialLabel: LIMITS.socialLine, socialText: LIMITS.socialLine };
+  const marks = emptyMarks();
+  for (const key of MARK_FIELDS) marks[key] = clip(src[key], limits[key]);
+  return marks;
+}
 
 export function clamp(value, min, max) {
   const n = Number(value);
@@ -150,6 +164,7 @@ export function defaultState() {
       end: blankText('end')
     },
     socials: { tiktok: '', kick: '', youtube: '' },
+    marks: emptyMarks(),
     colors: defaultColors(),
     logo: null,
     contact: { name: '', phone: '', notes: '' }
@@ -214,6 +229,7 @@ export function normalizeState(input) {
       kick: clip(socials.kick, LIMITS.handle),
       youtube: clip(socials.youtube, LIMITS.handle)
     },
+    marks: normalizeMarks(src.marks),
     colors,
     logo: normalizeLogo(src.logo),
     contact: {
@@ -255,6 +271,7 @@ export function viewFromState(state) {
     countdown,
     seconds: text.seconds,
     socials: clean.socials,
+    marks: clean.marks,
     colors: clean.colors,
     logo: activeLogo(clean.logo, frame.id)
   };
@@ -304,6 +321,10 @@ function tokenPayload(state) {
     br: clean.colors.right.slice(1),
     bg: clean.colors.bg.slice(1)
   };
+  const markKeys = { corner: 'cr', brand: 'bn', tag: 'bt', eyebrow: 'eb', foot1: 'f1', foot2: 'f2', socialLabel: 'sl', socialText: 'st' };
+  for (const [key, param] of Object.entries(markKeys)) {
+    if (clean.marks[key]) payload[param] = clean.marks[key];
+  }
   if (picture) {
     payload.lx = Math.round(picture.x);
     payload.ly = Math.round(picture.y);
@@ -392,6 +413,16 @@ function viewFromDict(dict) {
         kick: clip(dict.kk, LIMITS.handle),
         youtube: clip(dict.yt, LIMITS.handle)
       },
+      marks: normalizeMarks({
+        corner: dict.cr,
+        brand: dict.bn,
+        tag: dict.bt,
+        eyebrow: dict.eb,
+        foot1: dict.f1,
+        foot2: dict.f2,
+        socialLabel: dict.sl,
+        socialText: dict.st
+      }),
       colors,
       logo
     },
@@ -427,6 +458,11 @@ export function viewToParams(view, { includeLogo = true } = {}) {
   if (view.socials.tiktok) params.set('tt', view.socials.tiktok);
   if (view.socials.kick) params.set('kk', view.socials.kick);
   if (view.socials.youtube) params.set('yt', view.socials.youtube);
+  const markKeys = { corner: 'cr', brand: 'bn', tag: 'bt', eyebrow: 'eb', foot1: 'f1', foot2: 'f2', socialLabel: 'sl', socialText: 'st' };
+  const marks = view.marks || emptyMarks();
+  for (const [key, param] of Object.entries(markKeys)) {
+    if (marks[key]) params.set(param, marks[key]);
+  }
   if (view.scene === 'start' && !view.countdown) params.set('cd', '0');
   if (view.scene === 'start' && view.seconds !== 180) params.set('sec', String(view.seconds));
   const colorKeys = { accent: 'ac', text: 'tx', muted: 'mu', left: 'bl', right: 'br', bg: 'bg' };
@@ -475,6 +511,12 @@ export function orderMessage(state, contact) {
   if (view.scene === 'start') {
     lines.push(view.countdown ? `Numărătoare: ${formatClock(view.seconds)}` : 'Numărătoare: oprită');
   }
+  const marks = view.marks || emptyMarks();
+  if (marks.brand || marks.tag) lines.push(`Antet: ${[marks.brand, marks.tag].filter(Boolean).join(' · ')}`);
+  if (marks.eyebrow) lines.push(`Deasupra titlului: ${marks.eyebrow}`);
+  if (marks.foot1 || marks.foot2) lines.push(`Footer: ${[marks.foot1, marks.foot2].filter(Boolean).join(' / ')}`);
+  if (marks.corner) lines.push(`Colț dreapta jos: ${marks.corner}`);
+  if (marks.socialLabel || marks.socialText) lines.push(`Text rețele: ${[marks.socialLabel, marks.socialText].filter(Boolean).join(' / ')}`);
   lines.push(
     `TikTok: ${view.socials.tiktok || '—'}`,
     `Kick: ${view.socials.kick || '—'}`,
