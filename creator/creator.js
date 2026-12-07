@@ -1,4 +1,4 @@
-import { PRICE_LABEL } from './price.js?v=formats-20261207';
+import { PRICE_LABEL } from './price.js?v=pack-20261207';
 import {
   clamp,
   contactErrors,
@@ -12,9 +12,9 @@ import {
   saveState,
   viewFromState,
   whatsAppHref
-} from './config.js?v=formats-20261207';
-import { prepareLogo } from './logo.js?v=formats-20261207';
-import { mountScene } from './render.js?v=formats-20261207';
+} from './config.js?v=pack-20261207';
+import { prepareLogo } from './logo.js?v=pack-20261207';
+import { mountScene } from './render.js?v=pack-20261207';
 
 const $ = (id) => document.getElementById(id);
 const state = loadState();
