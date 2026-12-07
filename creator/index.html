@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>KIP ZONE — Scene studio</title>
   <meta name="theme-color" content="#080a0b">
-  <meta name="description" content="Alege scena Starting soon, Pauză sau Ending. Editezi textele, culorile și logo-ul, apoi comanzi pe WhatsApp. Format 1080 × 1920 pentru OBS și TikTok.">
+  <meta name="description" content="Alege scena Starting soon, Pauză sau Ending, orizontal pentru YouTube și Kick sau vertical pentru TikTok. Editezi textele, culorile și logo-ul, apoi comanzi pe WhatsApp.">
   <link rel="icon" href="../assets/kip-emblem.png">
-  <link rel="stylesheet" href="scene-view.css">
-  <link rel="stylesheet" href="creator.css">
+  <link rel="stylesheet" href="scene-view.css?v=formats-20261207">
+  <link rel="stylesheet" href="creator.css?v=formats-20261207">
 </head>
 <body>
   <div class="page">
@@ -18,16 +18,16 @@
     </header>
 
     <div class="layout">
-      <section class="preview-wrap" aria-label="Previzualizare">
+      <section class="preview-wrap" data-format="v" aria-label="Previzualizare">
         <div class="preview-bar"><span>Preview</span><strong data-price>15,00 €</strong></div>
-        <div id="stage"></div>
-        <p class="hint">1080 × 1920. Trage logo-ul după ce îl încarci.</p>
+        <div id="stage" data-format="v"></div>
+        <p class="hint" id="hint">1080 × 1920. Trage logo-ul după ce îl încarci.</p>
       </section>
 
       <div class="editor">
         <p class="kicker">KIP / SCENE STUDIO</p>
         <h1>SCENA TA.<span>ÎNAINTE DE LIVE.</span></h1>
-        <p class="lead">Starting soon, pauză sau ending. Același desen ca pe live, vertical 1080 × 1920, pentru TikTok Live Studio sau OBS.</p>
+        <p class="lead">Starting soon, pauză sau ending. Orizontal pentru YouTube și Kick, vertical pentru TikTok. Același desen KipZone, cu mărimea potrivită pentru OBS.</p>
 
         <section class="panel">
           <h2>Scenă</h2>
@@ -36,6 +36,15 @@
             <label class="scene-option"><input type="radio" name="scene" value="pause"><span>Pauză</span></label>
             <label class="scene-option"><input type="radio" name="scene" value="end"><span>Ending</span></label>
           </div>
+        </section>
+
+        <section class="panel">
+          <h2>Format</h2>
+          <div class="formats" role="radiogroup" aria-label="Format">
+            <label class="scene-option"><input type="radio" name="format" value="h"><span>Orizontal · YouTube/Kick</span></label>
+            <label class="scene-option"><input type="radio" name="format" value="v" checked><span>Vertical · TikTok</span></label>
+          </div>
+          <p class="note">Vertical ține textul, numărătoarea și logo-ul departe de sus, de jos și de butoanele din dreapta.</p>
         </section>
 
         <section class="panel">
@@ -117,7 +126,7 @@
           </div>
           <details class="delivery">
             <summary>Ce primești</summary>
-            <p>După plată primești linkul de Browser Source, 1080 × 1920, fără textul PREVIEW. Îl pui în OBS sau TikTok Live Studio. Pagina aceasta nu afișează linkul fără watermark.</p>
+            <p>După plată primești linkul de Browser Source, la mărimea aleasă: 1920 × 1080 sau 1080 × 1920, fără textul PREVIEW. Linkul spune ce mărime pui în OBS. Pagina aceasta nu afișează linkul fără watermark.</p>
             <p>Dacă logo-ul e prea mare pentru link, îl trimiți ca fișier pe WhatsApp. Poziția rămâne în comandă.</p>
           </details>
           <p class="status" id="status" aria-live="polite">Modificările se salvează automat pe acest dispozitiv.</p>
@@ -134,6 +143,6 @@
     <footer class="foot"><a href="https://kipzone.ro/">kipzone.ro</a></footer>
   </div>
   <noscript><p style="color:#f6f3e9;text-align:center">Studio-ul are nevoie de JavaScript.</p></noscript>
-  <script type="module" src="creator.js"></script>
+  <script type="module" src="creator.js?v=formats-20261207"></script>
 </body>
 </html>

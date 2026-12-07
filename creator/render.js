@@ -1,4 +1,4 @@
-import { clamp, formatClock } from './config.js';
+import { clamp, formatClock } from './config.js?v=formats-20261207';
 
 const emblemUrl = new URL('../assets/kip-emblem.png', import.meta.url).href;
 
@@ -6,13 +6,10 @@ function iconUrl(name) {
   return new URL(`../assets/${name}`, import.meta.url).href;
 }
 
-function titleSize(title, accent) {
+function titleSize(title, accent, format) {
   const n = Math.max(String(title || '').length, String(accent || '').length, 1);
-  if (n <= 8) return 150;
-  if (n <= 10) return 124;
-  if (n <= 13) return 100;
-  if (n <= 16) return 84;
-  return 68;
+  const steps = format === 'h' ? [[8, 124], [11, 104], [14, 86], [40, 68]] : [[8, 104], [11, 88], [14, 74], [40, 60]];
+  return steps.find(([max]) => n <= max)[1];
 }
 
 function platformHref(kind, handle) {
@@ -60,7 +57,7 @@ export function mountScene(host, options = {}) {
   const interactive = Boolean(options.interactive);
   const onLogo = typeof options.onLogo === 'function' ? options.onLogo : () => {};
   host.classList.add('scene-host');
-  host.innerHTML = `<main class="scene${interactive ? ' is-live' : ''}">
+  host.innerHTML = `<main class="scene is-vertical${interactive ? ' is-live' : ''}">
     <div class="grid" aria-hidden="true"></div>
     <div class="edge" aria-hidden="true"></div>
     <div class="beam cyan" aria-hidden="true"></div>
@@ -112,6 +109,8 @@ export function mountScene(host, options = {}) {
   }
 
   let logo = null;
+  let sceneW = 1080;
+  let sceneH = 1920;
   let selected = false;
   let timerKey = '';
   let timerId = 0;
@@ -120,9 +119,9 @@ export function mountScene(host, options = {}) {
 
   function fit() {
     const rect = host.getBoundingClientRect();
-    const scale = Math.min(rect.width / 1080, rect.height / 1920) || 1;
-    const x = (rect.width - 1080 * scale) / 2;
-    const y = (rect.height - 1920 * scale) / 2;
+    const scale = Math.min(rect.width / sceneW, rect.height / sceneH) || 1;
+    const x = (rect.width - sceneW * scale) / 2;
+    const y = (rect.height - sceneH * scale) / 2;
     scene.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
     if (handle && scale > 0) {
       const px = Math.max(22, 30 / scale);
@@ -137,8 +136,8 @@ export function mountScene(host, options = {}) {
     const rect = scene.getBoundingClientRect();
     if (!rect.width || !rect.height) return { x: 0, y: 0 };
     return {
-      x: ((clientX - rect.left) / rect.width) * 1080,
-      y: ((clientY - rect.top) / rect.height) * 1920
+      x: ((clientX - rect.left) / rect.width) * sceneW,
+      y: ((clientY - rect.top) / rect.height) * sceneH
     };
   }
 
@@ -183,8 +182,8 @@ export function mountScene(host, options = {}) {
     const h = base.h;
     logo = {
       ...base,
-      x: clamp(x, 36 - w, 1080 - 36),
-      y: clamp(y, 36 - h, 1920 - 36)
+      x: clamp(x, 36 - w, sceneW - 36),
+      y: clamp(y, 36 - h, sceneH - 36)
     };
     paintLogo();
     emit(false);
@@ -192,15 +191,15 @@ export function mountScene(host, options = {}) {
 
   function resizeWidth(base, width) {
     const aspect = base.aspect > 0 ? base.aspect : (base.w / base.h) || 1;
-    let w = clamp(width, 64, 1000);
+    let w = clamp(width, 64, Math.min(1000, sceneW));
     let h = w / aspect;
-    if (h > 1400) {
-      h = 1400;
+    if (h > sceneH - 48) {
+      h = sceneH - 48;
       w = h * aspect;
     }
     if (h < 64) {
       h = 64;
-      w = Math.min(1000, h * aspect);
+      w = Math.min(sceneW, h * aspect);
     }
     logo = { ...base, w, h, aspect };
     paintLogo();
@@ -349,11 +348,17 @@ export function mountScene(host, options = {}) {
   }
 
   function update(config) {
+    sceneW = config.width || 1080;
+    sceneH = config.height || 1920;
+    scene.classList.toggle('is-horizontal', config.format === 'h');
+    scene.classList.toggle('is-vertical', config.format !== 'h');
+    scene.style.width = `${sceneW}px`;
+    scene.style.height = `${sceneH}px`;
     scene.classList.toggle('is-still', config.scene !== 'start');
     host.querySelector('[data-status]').textContent = config.status;
     host.querySelector('[data-title]').textContent = config.title;
     host.querySelector('[data-accent]').textContent = config.accent;
-    host.querySelector('h1').style.fontSize = `${titleSize(config.title, config.accent)}px`;
+    host.querySelector('h1').style.fontSize = `${titleSize(config.title, config.accent, config.format)}px`;
     host.querySelector('[data-sub]').textContent = config.subtitle;
     applyColors(config.colors);
     applySocials(config);
@@ -362,6 +367,8 @@ export function mountScene(host, options = {}) {
       logo = config.logo ? { ...config.logo } : null;
       paintLogo();
     }
+    fit();
+    requestAnimationFrame(fit);
   }
 
   const observer = new ResizeObserver(() => fit());

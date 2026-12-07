@@ -14,6 +14,57 @@ export const COLOR_FIELDS = [
 
 export const SCENE_ORDER = ['start', 'pause', 'end'];
 
+export const FORMATS = {
+  h: { id: 'h', label: 'Orizontal · YouTube/Kick', w: 1920, h: 1080 },
+  v: { id: 'v', label: 'Vertical · TikTok', w: 1080, h: 1920 }
+};
+
+export function formatById(id) {
+  return id === 'h' ? FORMATS.h : FORMATS.v;
+}
+
+export function defaultLogoBox(formatId, aspect) {
+  const ratio = aspect > 0 ? aspect : 1;
+  if (formatId === 'h') {
+    let w = 500;
+    let h = w / ratio;
+    if (h > 560) {
+      h = 560;
+      w = h * ratio;
+    }
+    if (w > 620) {
+      w = 620;
+      h = w / ratio;
+    }
+    return { x: Math.round(1920 - 96 - w), y: 200, w: Math.round(w), h: Math.round(h) };
+  }
+  let w = 320;
+  let h = w / ratio;
+  if (h > 420) {
+    h = 420;
+    w = h * ratio;
+  }
+  if (w > 340) {
+    w = 340;
+    h = w / ratio;
+  }
+  const x = Math.round(Math.min(590, 930 - w));
+  const y = Math.round(Math.max(168, Math.min(700, 1540 - h)));
+  return { x, y, w: Math.round(w), h: Math.round(h) };
+}
+
+function readBox(raw, formatId, aspect) {
+  const frame = formatById(formatId);
+  const fallback = defaultLogoBox(formatId, aspect);
+  if (!raw) return fallback;
+  return {
+    x: clamp(raw.x ?? fallback.x, -200, frame.w),
+    y: clamp(raw.y ?? fallback.y, -200, frame.h),
+    w: clamp(raw.w ?? fallback.w, 64, frame.w),
+    h: clamp(raw.h ?? fallback.h, 64, frame.h)
+  };
+}
+
 export const SCENE_DEFAULTS = {
   start: {
     label: 'Starting soon',
@@ -92,6 +143,7 @@ export function defaultColors() {
 export function defaultState() {
   return {
     scene: 'start',
+    format: 'v',
     scenes: {
       start: blankText('start'),
       pause: blankText('pause'),
@@ -109,16 +161,25 @@ function normalizeLogo(input) {
   const src = safeDataUrl(input.src);
   if (!src) return null;
   const aspect = Number(input.aspect);
+  const ratio = Number.isFinite(aspect) && aspect > 0 ? aspect : 1;
+  const stored = input.box && typeof input.box === 'object' ? input.box : {};
+  const legacy = input.x != null ? input : null;
   return {
     src,
-    x: clamp(input.x, -400, 1080),
-    y: clamp(input.y, -400, 1920),
-    w: clamp(input.w, 64, 1000),
-    h: clamp(input.h, 64, 1400),
     opacity: clamp(input.opacity, 0, 100),
-    aspect: Number.isFinite(aspect) && aspect > 0 ? aspect : 1,
-    fits: input.fits === true
+    aspect: ratio,
+    fits: input.fits === true,
+    box: {
+      v: readBox(stored.v || legacy, 'v', ratio),
+      h: readBox(stored.h, 'h', ratio)
+    }
   };
+}
+
+function activeLogo(logo, formatId) {
+  if (!logo) return null;
+  const id = formatId === 'h' ? 'h' : 'v';
+  return { ...logo.box[id], src: logo.src, opacity: logo.opacity, aspect: logo.aspect, fits: logo.fits };
 }
 
 export function normalizeState(input) {
@@ -146,6 +207,7 @@ export function normalizeState(input) {
   const contactIn = src.contact && typeof src.contact === 'object' ? src.contact : {};
   return {
     scene,
+    format: src.format === 'h' ? 'h' : 'v',
     scenes,
     socials: {
       tiktok: clip(socials.tiktok, LIMITS.handle),
@@ -173,10 +235,15 @@ export function contactErrors(contact) {
 export function viewFromState(state) {
   const clean = normalizeState(state);
   const meta = SCENE_DEFAULTS[clean.scene];
+  const frame = formatById(clean.format);
   const text = clean.scenes[clean.scene];
   const countdown = clean.scene === 'start' && text.countdown !== false;
   return {
     scene: clean.scene,
+    format: frame.id,
+    formatLabel: frame.label,
+    width: frame.w,
+    height: frame.h,
     label: meta.label,
     status: meta.status,
     title: text.title,
@@ -189,7 +256,7 @@ export function viewFromState(state) {
     seconds: text.seconds,
     socials: clean.socials,
     colors: clean.colors,
-    logo: clean.logo
+    logo: activeLogo(clean.logo, frame.id)
   };
 }
 
@@ -214,9 +281,12 @@ export function b64urlDecode(str) {
 
 function tokenPayload(state) {
   const clean = normalizeState(state);
+  const frame = formatById(clean.format);
   const text = clean.scenes[clean.scene];
+  const picture = activeLogo(clean.logo, frame.id);
   const payload = {
     v: 1,
+    f: frame.id,
     s: clean.scene,
     ti: text.title,
     ta: text.accent,
@@ -234,12 +304,12 @@ function tokenPayload(state) {
     br: clean.colors.right.slice(1),
     bg: clean.colors.bg.slice(1)
   };
-  if (clean.logo) {
-    payload.lx = Math.round(clean.logo.x);
-    payload.ly = Math.round(clean.logo.y);
-    payload.lw = Math.round(clean.logo.w);
-    payload.lh = Math.round(clean.logo.h);
-    payload.op = Math.round(clean.logo.opacity);
+  if (picture) {
+    payload.lx = Math.round(picture.x);
+    payload.ly = Math.round(picture.y);
+    payload.lw = Math.round(picture.w);
+    payload.lh = Math.round(picture.h);
+    payload.op = Math.round(picture.opacity);
   }
   return payload;
 }
@@ -279,6 +349,7 @@ export function unpackLogo(packed) {
 
 function viewFromDict(dict) {
   const scene = SCENE_ORDER.includes(dict.s) ? dict.s : 'start';
+  const frame = formatById(dict.f);
   const meta = SCENE_DEFAULTS[scene];
   const countdown = scene === 'start' && String(dict.cd ?? (meta.countdown ? '1' : '0')) !== '0';
   const colors = {
@@ -292,16 +363,20 @@ function viewFromDict(dict) {
   const src = safeDataUrl(dict.src) || unpackLogo(dict.lg);
   const hasPlacement = dict.lx != null || dict.ly != null || dict.lw != null || dict.lh != null || Boolean(src);
   const placement = hasPlacement ? {
-    x: clamp(dict.lx ?? 620, -400, 1080),
-    y: clamp(dict.ly ?? 620, -400, 1920),
-    w: clamp(dict.lw ?? 420, 64, 1000),
-    h: clamp(dict.lh ?? 420, 64, 1400),
+    x: clamp(dict.lx ?? defaultLogoBox(frame.id, 1).x, -200, frame.w),
+    y: clamp(dict.ly ?? defaultLogoBox(frame.id, 1).y, -200, frame.h),
+    w: clamp(dict.lw ?? 420, 64, frame.w),
+    h: clamp(dict.lh ?? 420, 64, frame.h),
     opacity: clamp(dict.op ?? 100, 0, 100)
   } : null;
   const logo = src && placement ? { ...placement, src, aspect: placement.w / placement.h, fits: true } : null;
   return {
     view: {
       scene,
+      format: frame.id,
+      formatLabel: frame.label,
+      width: frame.w,
+      height: frame.h,
       label: meta.label,
       status: meta.status,
       title: dict.ti == null ? meta.title : clip(dict.ti, LIMITS.title),
@@ -341,6 +416,9 @@ export function decodeToken(text) {
 export function viewToParams(view, { includeLogo = true } = {}) {
   const params = new URLSearchParams();
   const meta = SCENE_DEFAULTS[view.scene] || SCENE_DEFAULTS.start;
+  const frame = formatById(view.format);
+  params.set('f', frame.id);
+  params.set('sz', `${frame.w}x${frame.h}`);
   params.set('s', view.scene);
   if (view.title !== meta.title) params.set('ti', view.title);
   if (view.accent !== meta.accent) params.set('ta', view.accent);
@@ -388,6 +466,8 @@ export function orderMessage(state, contact) {
   const lines = [
     'Salut! Vreau o scenă pentru live.',
     `Scenă: ${view.label}`,
+    `Format: ${view.formatLabel}`,
+    `OBS Browser Source: ${view.width} × ${view.height}`,
     `Titlu: ${view.title} / ${view.accent}`,
     `Subtitlu: ${view.subtitle}`,
     `Mesaj panou: ${view.panel}`
