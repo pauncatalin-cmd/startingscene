@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <title>KIP ZONE — Scenă</title>
-  <link rel="stylesheet" href="../creator/scene-view.css">
+  <link rel="stylesheet" href="../creator/scene-view.css?v=formats-20261207">
   <style>
     html, body { margin: 0; height: 100%; background: #080a0b; overflow: hidden; }
     #host { width: 100%; height: 100%; }
@@ -14,13 +14,15 @@
 <body>
   <div id="host"></div>
   <script type="module">
-    import { configFromSearch } from '../creator/config.js';
-    import { mountScene } from '../creator/render.js';
+    import { configFromSearch } from '../creator/config.js?v=formats-20261207';
+    import { mountScene } from '../creator/render.js?v=formats-20261207';
 
     const params = new URLSearchParams(location.search);
     const host = document.getElementById('host');
+    const config = configFromSearch(params);
+    document.title = `KIP ZONE — ${config.width}×${config.height}`;
     const view = mountScene(host, { watermark: params.get('preview') === '1', interactive: false });
-    view.update(configFromSearch(params));
+    view.update(config);
   </script>
 </body>
 </html>

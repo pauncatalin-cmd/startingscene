@@ -1,8 +1,10 @@
-import { PRICE_LABEL } from './price.js';
+import { PRICE_LABEL } from './price.js?v=formats-20261207';
 import {
   clamp,
   contactErrors,
+  defaultLogoBox,
   defaultState,
+  formatById,
   formatClock,
   loadState,
   normalizeState,
@@ -10,9 +12,9 @@ import {
   saveState,
   viewFromState,
   whatsAppHref
-} from './config.js';
-import { prepareLogo } from './logo.js';
-import { mountScene } from './render.js';
+} from './config.js?v=formats-20261207';
+import { prepareLogo } from './logo.js?v=formats-20261207';
+import { mountScene } from './render.js?v=formats-20261207';
 
 const $ = (id) => document.getElementById(id);
 const state = loadState();
@@ -29,7 +31,9 @@ const view = mountScene($('stage'), {
   interactive: true,
   onLogo(next, commit) {
     if (!state.logo) return;
-    state.logo = { ...state.logo, ...next };
+    const id = state.format === 'h' ? 'h' : 'v';
+    state.logo.opacity = next.opacity;
+    state.logo.box[id] = { x: next.x, y: next.y, w: next.w, h: next.h };
     syncLogoControls();
     if (commit) persist(false);
   }
@@ -53,11 +57,25 @@ function syncDurationFields(total) {
   silent = false;
 }
 
+function currentBox() {
+  if (!state.logo) return null;
+  return state.logo.box[state.format === 'h' ? 'h' : 'v'];
+}
+
+function applyFormatChrome() {
+  const frame = formatById(state.format);
+  const wrap = document.querySelector('.preview-wrap');
+  wrap.dataset.format = frame.id;
+  $('stage').dataset.format = frame.id;
+  $('hint').textContent = `${frame.w} × ${frame.h}. Trage logo-ul după ce îl încarci.`;
+}
+
 function syncLogoControls() {
   const logo = state.logo;
+  const box = currentBox();
   silent = true;
   $('opacity').value = logo ? String(Math.round(logo.opacity)) : '100';
-  $('size').value = logo ? String(Math.round(logo.w)) : '420';
+  $('size').value = box ? String(Math.round(box.w)) : '420';
   $('opacity').disabled = !logo;
   $('size').disabled = !logo;
   $('removeLogo').hidden = !logo;
@@ -78,6 +96,10 @@ function paintForm() {
   document.querySelectorAll('input[name="scene"]').forEach((input) => {
     input.checked = input.value === state.scene;
   });
+  document.querySelectorAll('input[name="format"]').forEach((input) => {
+    input.checked = input.value === (state.format === 'h' ? 'h' : 'v');
+  });
+  applyFormatChrome();
   $('title').value = row.title;
   $('accent').value = row.accent;
   $('subtitle').value = row.subtitle;
@@ -147,6 +169,12 @@ document.querySelector('.editor').addEventListener('input', (event) => {
     persist();
     return;
   }
+  if (target.name === 'format') {
+    state.format = target.value === 'h' ? 'h' : 'v';
+    paintForm();
+    persist();
+    return;
+  }
   if (target.dataset.color) {
     state.colors[target.dataset.color] = target.value;
     persist();
@@ -158,20 +186,20 @@ document.querySelector('.editor').addEventListener('input', (event) => {
     return;
   }
   if (target.id === 'size' && state.logo) {
-    const aspect = state.logo.aspect > 0 ? state.logo.aspect : state.logo.w / state.logo.h || 1;
-    let w = clamp(target.value, 64, 1000);
+    const id = state.format === 'h' ? 'h' : 'v';
+    const frame = formatById(id);
+    const aspect = state.logo.aspect > 0 ? state.logo.aspect : 1;
+    let w = clamp(target.value, 64, Math.min(1000, frame.w));
     let h = w / aspect;
-    if (h > 1400) {
-      h = 1400;
+    if (h > frame.h - 48) {
+      h = frame.h - 48;
       w = h * aspect;
     }
     if (h < 64) {
       h = 64;
-      w = Math.min(1000, h * aspect);
+      w = Math.min(frame.w, h * aspect);
     }
-    state.logo.w = w;
-    state.logo.h = h;
-    state.logo.aspect = aspect;
+    state.logo.box[id] = { ...state.logo.box[id], w, h };
     persist();
     return;
   }
@@ -199,25 +227,15 @@ $('logoFile').addEventListener('change', async () => {
   try {
     const prepared = await prepareLogo(file);
     const aspect = prepared.aspect || 1;
-    let w = 420;
-    let h = w / aspect;
-    if (h > 640) {
-      h = 640;
-      w = h * aspect;
-    }
-    if (w > 520) {
-      w = 520;
-      h = w / aspect;
-    }
     state.logo = {
       src: prepared.src,
-      x: 1080 - 48 - w,
-      y: 620,
-      w,
-      h,
       opacity: state.logo ? state.logo.opacity : 100,
       aspect,
-      fits: prepared.fits
+      fits: prepared.fits,
+      box: {
+        v: defaultLogoBox('v', aspect),
+        h: defaultLogoBox('h', aspect)
+      }
     };
     syncLogoControls();
     persist();

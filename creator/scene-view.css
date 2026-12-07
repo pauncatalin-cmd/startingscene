@@ -63,7 +63,7 @@
 }
 .scene .beam.cyan { left: -230px; top: 400px; transform: rotate(-42deg); color: var(--cyan); background: currentColor; }
 .scene .beam.orange { right: -170px; top: 750px; transform: rotate(42deg); color: var(--orange); background: currentColor; animation-delay: -3s; }
-.scene .particles { position: absolute; left: 0; right: 0; top: 0; bottom: 640px; z-index: -1; pointer-events: none; }
+.scene .particles { position: absolute; left: 0; right: 0; top: 150px; bottom: 380px; z-index: -1; pointer-events: none; }
 .scene .particle {
   position: absolute;
   width: 3px;
@@ -75,24 +75,24 @@
 }
 .scene header {
   position: absolute;
-  top: 60px;
-  left: 70px;
-  right: 70px;
+  top: 168px;
+  left: 56px;
+  right: 148px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
   border-bottom: 1px solid var(--gold-30);
-  padding-bottom: 25px;
+  padding-bottom: 16px;
 }
-.scene .brand { font: 900 italic 58px/0.85 'Barlow Condensed', Impact, sans-serif; letter-spacing: -1px; }
+.scene .brand { font: 900 italic 50px/0.85 'Barlow Condensed', Impact, sans-serif; letter-spacing: -1px; }
 .scene .brand span { color: var(--gold); }
 .scene .brand small {
   display: block;
   font: 700 9px/1 Barlow, Arial, sans-serif;
   letter-spacing: 4px;
   color: var(--muted);
-  margin-top: 13px;
+  margin-top: 8px;
 }
 .scene .header-meta {
   display: flex;
@@ -115,7 +115,7 @@
   animation: scene-pulse 3s ease-in-out infinite;
 }
 .scene.is-still .dot { animation: none; }
-.scene .copy { position: absolute; left: 70px; right: 70px; top: 205px; }
+.scene .copy { position: absolute; left: 56px; right: 148px; top: 292px; }
 .scene .eyebrow {
   display: flex;
   align-items: center;
@@ -123,47 +123,47 @@
   color: var(--gold);
   font-weight: 800;
   font-size: 14px;
-  letter-spacing: 4px;
-  margin-bottom: 28px;
+  letter-spacing: 3px;
+  margin-bottom: 16px;
 }
 .scene h1 {
   margin: 0;
-  min-height: 2.05em;
-  font: 900 italic 150px/0.91 'Barlow Condensed', Impact, 'Arial Narrow', sans-serif;
-  letter-spacing: -3px;
+  min-height: 1.9em;
+  font: 900 italic 108px/0.9 'Barlow Condensed', Impact, 'Arial Narrow', sans-serif;
+  letter-spacing: -2px;
 }
 .scene h1 .line,
 .scene h1 .accent { display: block; }
 .scene h1 .accent { color: var(--gold); text-shadow: 0 0 60px var(--gold-24); }
-.scene .description { font-size: 24px; line-height: 1.6; color: var(--muted); margin: 22px 0 0; min-height: 1.6em; }
-.scene .visual { position: absolute; top: 595px; right: 15px; width: 460px; height: 650px; z-index: -1; pointer-events: none; }
-.scene .halo { position: absolute; width: 330px; height: 330px; top: 140px; left: 65px; border: 1px solid var(--gold-55); transform: rotate(45deg); }
+.scene .description { font-size: 22px; line-height: 1.45; color: var(--muted); margin: 14px 0 0; min-height: 1.45em; }
+.scene .visual { position: absolute; top: 648px; left: 572px; width: 350px; height: 440px; z-index: -1; pointer-events: none; }
+.scene .halo { position: absolute; width: 210px; height: 210px; top: 80px; left: 64px; border: 1px solid var(--gold-55); transform: rotate(45deg); }
 .scene .halo:before { content: ''; position: absolute; inset: 20px; border: 1px dashed var(--gold-30); }
 .scene .portrait { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center; padding: 5% 8%; }
 .scene .timer-panel {
   position: absolute;
-  top: 650px;
-  left: 70px;
-  width: 510px;
-  min-height: 170px;
-  padding: 23px 27px;
+  top: 628px;
+  left: 56px;
+  width: 490px;
+  min-height: 142px;
+  padding: 16px 20px;
   border: 1px solid var(--gold-44);
   border-left: 4px solid var(--gold);
   background: linear-gradient(115deg, var(--gold-0c), transparent);
 }
 .scene .timer-label { font-size: 14px; font-weight: 800; letter-spacing: 2px; color: var(--muted); }
 .scene .digits {
-  font: 800 93px/1.05 'Barlow Condensed', Impact, sans-serif;
+  font: 800 76px/1.05 'Barlow Condensed', Impact, sans-serif;
   letter-spacing: 3px;
   margin-top: 7px;
   font-variant-numeric: tabular-nums;
 }
-.scene .end-note { font: 800 italic 36px/1.15 'Barlow Condensed', Impact, sans-serif; color: var(--gold); margin-top: 19px; }
+.scene .end-note { font: 800 italic 30px/1.15 'Barlow Condensed', Impact, sans-serif; color: var(--gold); margin-top: 12px; }
 .scene .progress { position: absolute; bottom: 0; left: 0; right: 0; height: 3px; background: var(--gold-13); }
 .scene .progress div { height: 100%; width: 100%; background: var(--gold); transform-origin: left; transform: scaleX(1); }
-.scene .socials { position: absolute; top: 855px; left: 70px; width: 510px; display: flex; flex-direction: column; gap: 12px; }
+.scene .socials { position: absolute; top: 980px; left: 56px; width: 490px; display: flex; flex-direction: column; gap: 10px; }
 .scene .social {
-  min-height: 78px;
+  min-height: 70px;
   display: flex;
   align-items: center;
   gap: 20px;
@@ -178,11 +178,11 @@
 .scene .social.is-bio strong { color: var(--gold); }
 .scene footer {
   position: absolute;
-  top: 1180px;
-  left: 70px;
-  right: 70px;
+  top: 1360px;
+  left: 56px;
+  right: 148px;
   display: block;
-  padding-top: 26px;
+  padding-top: 18px;
   border-top: 1px solid #ffffff18;
 }
 .scene .footer-note { font-size: 10px; line-height: 1.8; max-width: 440px; letter-spacing: 2px; color: #8c9189; }
@@ -196,6 +196,30 @@
   color: var(--gold);
 }
 .scene .website span { margin-left: 16px; font: 400 23px Arial, sans-serif; }
+.scene.is-vertical { width: 1080px; height: 1920px; }
+.scene.is-horizontal { width: 1920px; height: 1080px; }
+.scene.is-horizontal header { top: 42px; left: 72px; right: 72px; padding-bottom: 14px; }
+.scene.is-horizontal .brand { font-size: 46px; }
+.scene.is-horizontal .header-meta { font-size: 13px; letter-spacing: 3px; }
+.scene.is-horizontal .copy { left: 72px; right: auto; top: 156px; width: 1000px; }
+.scene.is-horizontal .eyebrow { margin-bottom: 12px; letter-spacing: 4px; }
+.scene.is-horizontal h1 { font-size: 124px; letter-spacing: -3px; min-height: 1.82em; }
+.scene.is-horizontal .description { font-size: 22px; max-width: 760px; margin-top: 10px; }
+.scene.is-horizontal .visual { top: 132px; left: auto; right: 64px; width: 640px; height: 720px; }
+.scene.is-horizontal .halo { width: 420px; height: 420px; top: 90px; left: 100px; }
+.scene.is-horizontal .timer-panel { top: 612px; left: 72px; width: 560px; min-height: 128px; padding: 14px 20px; }
+.scene.is-horizontal .digits { font-size: 68px; }
+.scene.is-horizontal .end-note { font-size: 32px; }
+.scene.is-horizontal .socials { top: 792px; left: 72px; width: auto; max-width: 1080px; flex-direction: row; gap: 12px; }
+.scene.is-horizontal .social { min-width: 210px; width: auto; min-height: 64px; flex: none; padding: 12px 16px; }
+.scene.is-horizontal .social strong { font-size: 18px; }
+.scene.is-horizontal footer { top: auto; bottom: 22px; left: 72px; right: 72px; display: flex; align-items: center; justify-content: space-between; padding-top: 14px; }
+.scene.is-horizontal .footer-note { max-width: 640px; font-size: 11px; }
+.scene.is-horizontal .website { position: static; font-size: 30px; }
+.scene.is-horizontal .particles { top: 0; bottom: 0; }
+.scene.is-horizontal .beam.cyan { top: 260px; }
+.scene.is-horizontal .beam.orange { top: 200px; }
+.scene.is-horizontal .watermark span { font-size: 92px; }
 .scene .logo-layer {
   position: absolute;
   z-index: 5;
