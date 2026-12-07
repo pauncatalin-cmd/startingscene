@@ -1,4 +1,4 @@
-import { PRICE_LABEL, WHATSAPP_NUMBER } from './price.js';
+import { PRICE_LABEL, WHATSAPP_NUMBER } from './price.js?v=pack-20261207';
 
 export const STORAGE_KEY = 'kip-scene-studio-v1';
 export const LOGO_URL_BUDGET = 20000;
@@ -489,7 +489,7 @@ export function orderMessage(state, contact) {
   }
   lines.push(`Nume: ${who.name}`, `Telefon: ${who.phone}`);
   if (who.notes) lines.push(`Note: ${who.notes}`);
-  lines.push(`Preț: ${PRICE_LABEL}`, '', stateToToken(clean), '', 'Aștept linkul de Browser Source după confirmarea plății.');
+  lines.push(PRICE_LABEL, '', stateToToken(clean), '', 'Aștept linkul de Browser Source după confirmarea plății.');
   return lines.join('\n');
 }
 

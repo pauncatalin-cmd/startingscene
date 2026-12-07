@@ -1,4 +1,4 @@
-import { clamp, formatClock } from './config.js?v=formats-20261207';
+import { clamp, formatClock } from './config.js?v=pack-20261207';
 
 const emblemUrl = new URL('../assets/kip-emblem.png', import.meta.url).href;
 
