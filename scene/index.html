@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>KIP ZONE — Scenă</title>
+  <link rel="stylesheet" href="../creator/scene-view.css">
+  <style>
+    html, body { margin: 0; height: 100%; background: #080a0b; overflow: hidden; }
+    #host { width: 100%; height: 100%; }
+  </style>
+</head>
+<body>
+  <div id="host"></div>
+  <script type="module">
+    import { configFromSearch } from '../creator/config.js';
+    import { mountScene } from '../creator/render.js';
+
+    const params = new URLSearchParams(location.search);
+    const host = document.getElementById('host');
+    const view = mountScene(host, { watermark: params.get('preview') === '1', interactive: false });
+    view.update(configFromSearch(params));
+  </script>
+</body>
+</html>
