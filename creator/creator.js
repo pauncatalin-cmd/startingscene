@@ -1,4 +1,4 @@
-import { PRICE_LABEL } from './price.js?v=pack-20261207';
+import { PRICE_LABEL } from './price.js?v=marks-20261207';
 import {
   clamp,
   contactErrors,
@@ -12,9 +12,9 @@ import {
   saveState,
   viewFromState,
   whatsAppHref
-} from './config.js?v=pack-20261207';
-import { prepareLogo } from './logo.js?v=pack-20261207';
-import { mountScene } from './render.js?v=pack-20261207';
+} from './config.js?v=marks-20261207';
+import { prepareLogo } from './logo.js?v=marks-20261207';
+import { mountScene } from './render.js?v=marks-20261207';
 
 const $ = (id) => document.getElementById(id);
 const state = loadState();
@@ -108,6 +108,15 @@ function paintForm() {
   $('tiktok').value = state.socials.tiktok;
   $('kick').value = state.socials.kick;
   $('youtube').value = state.socials.youtube;
+  const marks = state.marks;
+  $('brand').value = marks.brand;
+  $('tag').value = marks.tag;
+  $('eyebrow').value = marks.eyebrow;
+  $('foot1').value = marks.foot1;
+  $('foot2').value = marks.foot2;
+  $('corner').value = marks.corner;
+  $('socialLabel').value = marks.socialLabel;
+  $('socialText').value = marks.socialText;
   $('name').value = state.contact.name;
   $('phone').value = state.contact.phone;
   $('notes').value = state.contact.notes;
@@ -208,6 +217,11 @@ document.querySelector('.editor').addEventListener('input', (event) => {
     persist();
     return;
   }
+  if (target.id === 'brand' || target.id === 'tag' || target.id === 'eyebrow' || target.id === 'foot1' || target.id === 'foot2' || target.id === 'corner' || target.id === 'socialLabel' || target.id === 'socialText') {
+    state.marks[target.id] = target.value;
+    persist();
+    return;
+  }
   if (target.id === 'name' || target.id === 'phone' || target.id === 'notes') {
     state.contact[target.id] = target.value;
     paintErrors();
@@ -287,6 +301,7 @@ $('reset').addEventListener('click', () => {
   Object.assign(state, fresh);
   state.scenes = fresh.scenes;
   state.socials = fresh.socials;
+  state.marks = fresh.marks;
   state.colors = fresh.colors;
   state.logo = null;
   state.contact = fresh.contact;

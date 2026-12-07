@@ -1,4 +1,4 @@
-import { clamp, formatClock } from './config.js?v=pack-20261207';
+import { clamp, formatClock } from './config.js?v=marks-20261207';
 
 const emblemUrl = new URL('../assets/kip-emblem.png', import.meta.url).href;
 
@@ -14,18 +14,26 @@ function titleSize(title, accent, format) {
 
 function platformHref(kind, handle) {
   const clean = String(handle || '').replace(/^@+/, '').trim();
-  if (!clean) return 'https://kipzone.ro/';
+  if (!clean) return '';
   const safe = encodeURIComponent(clean);
   if (kind === 'tiktok') return `https://www.tiktok.com/@${safe}`;
   if (kind === 'kick') return `https://kick.com/${safe}`;
   if (kind === 'youtube') return `https://www.youtube.com/@${safe}`;
-  return 'https://kipzone.ro/';
+  return '';
+}
+
+function cornerHref(text) {
+  const value = String(text || '').trim();
+  if (/^https?:\/\//i.test(value)) return value;
+  if (/^[a-z0-9.-]+\.[a-z]{2,}(\/\S*)?$/i.test(value)) return `https://${value}`;
+  return '';
 }
 
 function socialLink(kind, label, handle, file) {
   const link = document.createElement('a');
   link.className = 'social';
-  link.href = platformHref(kind, handle);
+  const href = platformHref(kind, handle);
+  if (href) link.href = href;
   const img = document.createElement('img');
   img.src = iconUrl(file);
   img.alt = '';
@@ -39,18 +47,22 @@ function socialLink(kind, label, handle, file) {
   return link;
 }
 
-function bioLink(bio) {
-  const link = document.createElement('a');
-  link.className = 'social is-bio';
-  link.href = 'https://kipzone.ro/';
+function bioCard(label, line) {
+  const card = document.createElement('div');
+  card.className = 'social is-bio';
   const text = document.createElement('div');
-  const small = document.createElement('small');
-  small.textContent = bio[0];
-  const strong = document.createElement('strong');
-  strong.textContent = bio[1];
-  text.append(small, strong);
-  link.append(text);
-  return link;
+  if (label) {
+    const small = document.createElement('small');
+    small.textContent = label;
+    text.append(small);
+  }
+  if (line) {
+    const strong = document.createElement('strong');
+    strong.textContent = line;
+    text.append(strong);
+  }
+  card.append(text);
+  return card;
 }
 
 export function mountScene(host, options = {}) {
@@ -64,11 +76,11 @@ export function mountScene(host, options = {}) {
     <div class="beam orange" aria-hidden="true"></div>
     <div class="particles" aria-hidden="true"></div>
     <header>
-      <a class="brand" href="https://kipzone.ro/">KIP <span>ZONE</span><small>GAMING &amp; COMMUNITY</small></a>
+      <div class="brand" hidden><span class="brand-name" data-brand></span><small data-tag hidden></small></div>
       <div class="header-meta"><i class="dot"></i><span data-status></span></div>
     </header>
     <section class="copy">
-      <div class="eyebrow"><i class="dot"></i>GAMING / LIVE / COMUNITATE</div>
+      <div class="eyebrow" hidden><i class="dot"></i><span data-eye></span></div>
       <h1><span class="line" data-title></span><span class="accent" data-accent></span></h1>
       <p class="description" data-sub></p>
     </section>
@@ -79,10 +91,10 @@ export function mountScene(host, options = {}) {
       <div class="end-note" data-panel hidden></div>
       <div class="progress"><div class="bar"></div></div>
     </section>
-    <nav class="socials" aria-label="Rețele"></nav>
-    <footer>
-      <div class="footer-note">GAMING CU PERSONALITATE.<br><b>O COMUNITATE CARE FACE PARTE DIN JOC.</b></div>
-      <a class="website" href="https://kipzone.ro/">kipzone.ro <span>↗</span></a>
+    <nav class="socials" aria-label="Rețele" hidden></nav>
+    <footer hidden>
+      <div class="footer-note" data-foot hidden></div>
+      <a class="website" data-corner hidden></a>
     </footer>
     <div class="logo-layer" hidden>
       <img alt="Logo" draggable="false">
@@ -297,6 +309,63 @@ export function mountScene(host, options = {}) {
     host.style.background = colors.bg;
   }
 
+  function applyBrand(marks) {
+    const brand = host.querySelector('.brand');
+    const nameEl = host.querySelector('[data-brand]');
+    const tagEl = host.querySelector('[data-tag]');
+    const name = marks.brand.trim();
+    const tag = marks.tag.trim();
+    nameEl.replaceChildren();
+    const parts = name.split(/\s+/).filter(Boolean);
+    if (parts.length > 1) {
+      nameEl.append(document.createTextNode(`${parts[0]} `));
+      const accent = document.createElement('span');
+      accent.textContent = parts.slice(1).join(' ');
+      nameEl.append(accent);
+    } else if (name) {
+      nameEl.textContent = name;
+    }
+    tagEl.textContent = tag;
+    tagEl.hidden = !tag;
+    brand.hidden = !name && !tag;
+  }
+
+  function applyMarks(config) {
+    const marks = config.marks || {};
+    applyBrand(marks);
+    const eye = host.querySelector('.eyebrow');
+    const eyeText = (marks.eyebrow || '').trim();
+    host.querySelector('[data-eye]').textContent = eyeText;
+    eye.hidden = !eyeText;
+    const foot = host.querySelector('footer');
+    const note = host.querySelector('[data-foot]');
+    const corner = host.querySelector('[data-corner]');
+    const line1 = (marks.foot1 || '').trim();
+    const line2 = (marks.foot2 || '').trim();
+    const cornerText = (marks.corner || '').trim();
+    note.replaceChildren();
+    if (line1) note.append(document.createTextNode(line1));
+    if (line1 && line2) note.append(document.createElement('br'));
+    if (line2) {
+      const strong = document.createElement('b');
+      strong.textContent = line2;
+      note.append(strong);
+    }
+    note.hidden = !line1 && !line2;
+    corner.replaceChildren();
+    if (cornerText) {
+      corner.append(document.createTextNode(cornerText));
+      const arrow = document.createElement('span');
+      arrow.textContent = '↗';
+      corner.append(arrow);
+      const href = cornerHref(cornerText);
+      if (href) corner.href = href;
+      else corner.removeAttribute('href');
+    }
+    corner.hidden = !cornerText;
+    foot.hidden = note.hidden && corner.hidden;
+  }
+
   function applySocials(config) {
     const nav = host.querySelector('.socials');
     nav.replaceChildren();
@@ -305,11 +374,20 @@ export function mountScene(host, options = {}) {
       ['kick', 'KICK', config.socials.kick, 'kick.svg'],
       ['youtube', 'YOUTUBE', config.socials.youtube, 'youtube.svg']
     ].filter((row) => row[2]);
-    if (!rows.length) {
-      nav.append(bioLink(config.bio));
+    if (rows.length) {
+      nav.hidden = false;
+      for (const row of rows) nav.append(socialLink(...row));
       return;
     }
-    for (const row of rows) nav.append(socialLink(...row));
+    const marks = config.marks || {};
+    const label = (marks.socialLabel || '').trim();
+    const line = (marks.socialText || '').trim();
+    if (!label && !line) {
+      nav.hidden = true;
+      return;
+    }
+    nav.hidden = false;
+    nav.append(bioCard(label, line));
   }
 
   function applyTimer(config) {
@@ -360,6 +438,7 @@ export function mountScene(host, options = {}) {
     host.querySelector('[data-accent]').textContent = config.accent;
     host.querySelector('h1').style.fontSize = `${titleSize(config.title, config.accent, config.format)}px`;
     host.querySelector('[data-sub]').textContent = config.subtitle;
+    applyMarks(config);
     applyColors(config.colors);
     applySocials(config);
     applyTimer(config);
