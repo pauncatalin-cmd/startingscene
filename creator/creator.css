@@ -223,3 +223,8 @@ a { color: inherit; }
   .preview-wrap[data-format="h"] #stage,
   .preview-wrap[data-format="h"] .hint { width: min(100%, 600px); }
 }
+.product-switch{display:flex;width:100%;margin:0 0 12px;border:1px solid #ffd34f66;background:#080a0b}
+.product-switch a{flex:1 1 0;display:flex;align-items:center;justify-content:center;min-height:44px;padding:8px 10px;text-align:center;text-decoration:none;font:800 13px/1.15 'Barlow Condensed',Impact,sans-serif;letter-spacing:.4px;color:#c8c4b4}
+.product-switch a[aria-current="page"]{color:#141409;background:linear-gradient(110deg,#ffe790,#ffd34f 50%,#e7ac25)}
+.product-switch a:not([aria-current="page"]):hover{color:#f6f3e9;background:#ffd34f12}
+@media(max-width:480px){.product-switch{margin-bottom:8px}.product-switch a{font-size:12px;letter-spacing:.15px;padding:8px 6px}}
