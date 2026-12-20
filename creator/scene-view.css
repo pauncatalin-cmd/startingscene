@@ -283,3 +283,4 @@
 @media (prefers-reduced-motion: reduce) {
   .scene *, .scene *:before, .scene *:after { animation: none !important; transition: none !important; }
 }
+.scene .visual .kip-outline-svg { padding: 5% 8%; }
