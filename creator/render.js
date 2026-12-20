@@ -92,8 +92,10 @@ export function mountScene(host, options = {}) {
   </main>`;
 
   const scene = host.querySelector('.scene');
+  const visual = host.querySelector('.visual');
   const portrait = host.querySelector('.portrait');
   portrait.src = emblemUrl;
+  const outline = typeof window.mountKipOutline === 'function' ? window.mountKipOutline(visual) : null;
   const layer = host.querySelector('.logo-layer');
   const logoImg = layer.querySelector('img');
   const handle = layer.querySelector('.logo-handle');
@@ -149,6 +151,7 @@ export function mountScene(host, options = {}) {
     const show = Boolean(logo && logo.src);
     layer.hidden = !show;
     portrait.hidden = show;
+    if (outline) outline.hidden = show;
     if (!show) {
       selected = false;
       paintSelected();
