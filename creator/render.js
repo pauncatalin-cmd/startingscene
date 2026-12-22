@@ -85,6 +85,7 @@ export function mountScene(host, options = {}) {
       <a class="website" href="https://kipzone.ro/">kipzone.ro <span>↗</span></a>
     </footer>
     <div class="logo-layer" hidden>
+      <div class="logo-trace" aria-hidden="true"></div>
       <img alt="Logo" draggable="false">
       ${interactive ? '<button type="button" class="logo-handle" aria-label="Redimensionează logo-ul"></button>' : ''}
     </div>
@@ -98,7 +99,9 @@ export function mountScene(host, options = {}) {
   const outline = typeof window.mountKipOutline === 'function' ? window.mountKipOutline(visual) : null;
   const layer = host.querySelector('.logo-layer');
   const logoImg = layer.querySelector('img');
+  const trace = layer.querySelector('.logo-trace');
   const handle = layer.querySelector('.logo-handle');
+  let traceSrc = '';
   const particles = host.querySelector('.particles');
   for (let i = 0; i < 26; i += 1) {
     const dot = document.createElement('i');
@@ -147,11 +150,75 @@ export function mountScene(host, options = {}) {
     layer.classList.toggle('is-selected', selected && interactive && !layer.hidden);
   }
 
+  function setOutlineHidden(hide) {
+    if (!outline) return;
+    outline.hidden = hide;
+    outline.style.display = hide ? 'none' : '';
+  }
+
+  function outlineMaskFromImage(img) {
+    const w = img.naturalWidth || img.width;
+    const h = img.naturalHeight || img.height;
+    if (!w || !h) return '';
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(img, 0, 0, w, h);
+    const pixels = ctx.getImageData(0, 0, w, h).data;
+    const alpha = new Uint8Array(w * h);
+    for (let i = 0; i < alpha.length; i += 1) alpha[i] = pixels[i * 4 + 3];
+    const radius = Math.max(2, Math.round(Math.min(w, h) * 0.035));
+    const ring = ctx.createImageData(w, h);
+    for (let y = 0; y < h; y += 1) {
+      for (let x = 0; x < w; x += 1) {
+        const i = y * w + x;
+        if (alpha[i] > 28) continue;
+        let near = false;
+        for (let dy = -radius; dy <= radius && !near; dy += 1) {
+          const yy = y + dy;
+          if (yy < 0 || yy >= h) continue;
+          for (let dx = -radius; dx <= radius; dx += 1) {
+            const xx = x + dx;
+            if (xx < 0 || xx >= w) continue;
+            if (alpha[yy * w + xx] > 28) {
+              near = true;
+              break;
+            }
+          }
+        }
+        if (!near) continue;
+        const p = i * 4;
+        ring.data[p] = 255;
+        ring.data[p + 1] = 211;
+        ring.data[p + 2] = 79;
+        ring.data[p + 3] = 255;
+      }
+    }
+    ctx.putImageData(ring, 0, 0);
+    return canvas.toDataURL('image/png');
+  }
+
+  function refreshTrace() {
+    if (!trace || !logoImg.naturalWidth) return;
+    if (traceSrc === logoImg.src && trace.style.maskImage) return;
+    const mask = outlineMaskFromImage(logoImg);
+    traceSrc = logoImg.src;
+    if (!mask) {
+      trace.style.maskImage = '';
+      trace.style.webkitMaskImage = '';
+      return;
+    }
+    const value = `url("${mask}")`;
+    trace.style.maskImage = value;
+    trace.style.webkitMaskImage = value;
+  }
+
   function paintLogo() {
     const show = Boolean(logo && logo.src);
     layer.hidden = !show;
     portrait.hidden = show;
-    if (outline) outline.hidden = show;
+    setOutlineHidden(show);
     if (!show) {
       selected = false;
       paintSelected();
@@ -160,6 +227,8 @@ export function mountScene(host, options = {}) {
     if (logoImg.dataset.src !== logo.src) {
       logoImg.dataset.src = logo.src;
       logoImg.src = logo.src;
+    } else {
+      refreshTrace();
     }
     layer.style.left = `${logo.x}px`;
     layer.style.top = `${logo.y}px`;
@@ -373,6 +442,8 @@ export function mountScene(host, options = {}) {
     fit();
     requestAnimationFrame(fit);
   }
+
+  logoImg.addEventListener('load', refreshTrace);
 
   const observer = new ResizeObserver(() => fit());
   observer.observe(host);
