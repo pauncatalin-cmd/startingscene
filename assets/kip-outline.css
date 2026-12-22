@@ -11,6 +11,9 @@
 .kip-outline-svg[hidden] {
   display: none !important;
 }
+.logo-outline-svg {
+  overflow: visible;
+}
 .kip-outline-svg .kip-base {
   fill: none;
   stroke: #ffd34f;

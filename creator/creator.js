@@ -14,7 +14,7 @@ import {
   whatsAppHref
 } from './config.js?v=pack-20261207';
 import { prepareLogo } from './logo.js?v=pack-20261207';
-import { mountScene } from './render.js?v=outline-20261222';
+import { mountScene } from './render.js?v=outline-20261222b';
 
 const $ = (id) => document.getElementById(id);
 const state = loadState();
