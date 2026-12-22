@@ -8,6 +8,9 @@
   pointer-events: none;
   display: block;
 }
+.kip-outline-svg[hidden] {
+  display: none !important;
+}
 .kip-outline-svg .kip-base {
   fill: none;
   stroke: #ffd34f;
