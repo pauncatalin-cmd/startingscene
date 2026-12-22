@@ -85,7 +85,6 @@ export function mountScene(host, options = {}) {
       <a class="website" href="https://kipzone.ro/">kipzone.ro <span>↗</span></a>
     </footer>
     <div class="logo-layer" hidden>
-      <div class="logo-trace" aria-hidden="true"></div>
       <img alt="Logo" draggable="false">
       ${interactive ? '<button type="button" class="logo-handle" aria-label="Redimensionează logo-ul"></button>' : ''}
     </div>
@@ -99,9 +98,9 @@ export function mountScene(host, options = {}) {
   const outline = typeof window.mountKipOutline === 'function' ? window.mountKipOutline(visual) : null;
   const layer = host.querySelector('.logo-layer');
   const logoImg = layer.querySelector('img');
-  const trace = layer.querySelector('.logo-trace');
   const handle = layer.querySelector('.logo-handle');
-  let traceSrc = '';
+  let outlineSrc = '';
+  let logoOutline = null;
   const particles = host.querySelector('.particles');
   for (let i = 0; i < 26; i += 1) {
     const dot = document.createElement('i');
@@ -129,7 +128,7 @@ export function mountScene(host, options = {}) {
     const y = (rect.height - sceneH * scale) / 2;
     scene.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
     if (handle && scale > 0) {
-      const px = Math.max(22, 30 / scale);
+      const px = Math.max(10, 12 / scale);
       handle.style.width = `${px}px`;
       handle.style.height = `${px}px`;
       handle.style.right = `${-px / 2}px`;
@@ -156,62 +155,282 @@ export function mountScene(host, options = {}) {
     outline.style.display = hide ? 'none' : '';
   }
 
-  function outlineMaskFromImage(img) {
-    const w = img.naturalWidth || img.width;
-    const h = img.naturalHeight || img.height;
-    if (!w || !h) return '';
+  function sampleAlpha(img) {
+    const srcW = img.naturalWidth || img.width;
+    const srcH = img.naturalHeight || img.height;
+    const maxEdge = 180;
+    const scale = Math.min(1, maxEdge / Math.max(srcW, srcH, 1));
+    const w = Math.max(8, Math.round(srcW * scale));
+    const h = Math.max(8, Math.round(srcH * scale));
     const canvas = document.createElement('canvas');
     canvas.width = w;
     canvas.height = h;
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    ctx.clearRect(0, 0, w, h);
     ctx.drawImage(img, 0, 0, w, h);
     const pixels = ctx.getImageData(0, 0, w, h).data;
     const alpha = new Uint8Array(w * h);
-    for (let i = 0; i < alpha.length; i += 1) alpha[i] = pixels[i * 4 + 3];
-    const radius = Math.max(2, Math.round(Math.min(w, h) * 0.035));
-    const ring = ctx.createImageData(w, h);
-    for (let y = 0; y < h; y += 1) {
-      for (let x = 0; x < w; x += 1) {
-        const i = y * w + x;
-        if (alpha[i] > 28) continue;
-        let near = false;
-        for (let dy = -radius; dy <= radius && !near; dy += 1) {
-          const yy = y + dy;
-          if (yy < 0 || yy >= h) continue;
-          for (let dx = -radius; dx <= radius; dx += 1) {
-            const xx = x + dx;
-            if (xx < 0 || xx >= w) continue;
-            if (alpha[yy * w + xx] > 28) {
-              near = true;
-              break;
-            }
-          }
-        }
-        if (!near) continue;
-        const p = i * 4;
-        ring.data[p] = 255;
-        ring.data[p + 1] = 211;
-        ring.data[p + 2] = 79;
-        ring.data[p + 3] = 255;
-      }
+    let transparent = 0;
+    for (let i = 0; i < alpha.length; i += 1) {
+      alpha[i] = pixels[i * 4 + 3];
+      if (alpha[i] < 250) transparent += 1;
     }
-    ctx.putImageData(ring, 0, 0);
-    return canvas.toDataURL('image/png');
+    return { alpha, w, h, transparent: transparent > alpha.length * 0.01 };
   }
 
-  function refreshTrace() {
-    if (!trace || !logoImg.naturalWidth) return;
-    if (traceSrc === logoImg.src && trace.style.maskImage) return;
-    const mask = outlineMaskFromImage(logoImg);
-    traceSrc = logoImg.src;
-    if (!mask) {
-      trace.style.maskImage = '';
-      trace.style.webkitMaskImage = '';
+  function roundedRectPath(w, h) {
+    const pad = Math.max(1.5, Math.min(w, h) * 0.02);
+    const x = pad;
+    const y = pad;
+    const rw = Math.max(2, w - pad * 2);
+    const rh = Math.max(2, h - pad * 2);
+    const r = Math.min(rw, rh) * 0.12;
+    return `M ${x + r} ${y} H ${x + rw - r} A ${r} ${r} 0 0 1 ${x + rw} ${y + r} V ${y + rh - r} A ${r} ${r} 0 0 1 ${x + rw - r} ${y + rh} H ${x + r} A ${r} ${r} 0 0 1 ${x} ${y + rh - r} V ${y + r} A ${r} ${r} 0 0 1 ${x + r} ${y} Z`;
+  }
+
+  function marchingContours(alpha, w, h, threshold) {
+    const W = w + 2;
+    const H = h + 2;
+    const grid = new Uint8Array(W * H);
+    for (let y = 0; y < h; y += 1) {
+      for (let x = 0; x < w; x += 1) {
+        grid[(y + 1) * W + (x + 1)] = alpha[y * w + x] > threshold ? 1 : 0;
+      }
+    }
+    const key = (x, y) => `${x.toFixed(2)},${y.toFixed(2)}`;
+    const edges = new Map();
+    const add = (a, b) => {
+      const ka = key(a[0], a[1]);
+      if (!edges.has(ka)) edges.set(ka, []);
+      edges.get(ka).push(b);
+    };
+    const mid = {
+      t: (x, y) => [x + 0.5, y],
+      r: (x, y) => [x + 1, y + 0.5],
+      b: (x, y) => [x + 0.5, y + 1],
+      l: (x, y) => [x, y + 0.5]
+    };
+    for (let y = 0; y < H - 1; y += 1) {
+      for (let x = 0; x < W - 1; x += 1) {
+        const tl = grid[y * W + x];
+        const tr = grid[y * W + x + 1];
+        const br = grid[(y + 1) * W + x + 1];
+        const bl = grid[(y + 1) * W + x];
+        const code = (tl << 3) | (tr << 2) | (br << 1) | bl;
+        const t = mid.t(x, y);
+        const r = mid.r(x, y);
+        const b = mid.b(x, y);
+        const l = mid.l(x, y);
+        const pair = (p, q) => {
+          add(p, q);
+          add(q, p);
+        };
+        if (code === 1 || code === 14) pair(l, b);
+        else if (code === 2 || code === 13) pair(b, r);
+        else if (code === 3 || code === 12) pair(l, r);
+        else if (code === 4 || code === 11) pair(t, r);
+        else if (code === 6 || code === 9) pair(t, b);
+        else if (code === 7 || code === 8) pair(l, t);
+        else if (code === 5) {
+          pair(l, t);
+          pair(b, r);
+        } else if (code === 10) {
+          pair(t, r);
+          pair(l, b);
+        }
+      }
+    }
+    const used = new Set();
+    const contours = [];
+    for (const start of edges.keys()) {
+      const [sx, sy] = start.split(',').map(Number);
+      const first = [sx, sy];
+      const nexts = edges.get(start) || [];
+      for (const nxt of nexts) {
+        const mark = `${start}>${key(nxt[0], nxt[1])}`;
+        if (used.has(mark)) continue;
+        const loop = [first];
+        let prev = first;
+        let cur = nxt;
+        used.add(mark);
+        used.add(`${key(nxt[0], nxt[1])}>${start}`);
+        let guard = 0;
+        while (guard < 8000) {
+          guard += 1;
+          loop.push(cur);
+          if (Math.hypot(cur[0] - first[0], cur[1] - first[1]) < 0.01 && loop.length > 3) break;
+          const opts = edges.get(key(cur[0], cur[1])) || [];
+          let found = null;
+          for (const cand of opts) {
+            if (Math.hypot(cand[0] - prev[0], cand[1] - prev[1]) < 0.01) continue;
+            const step = `${key(cur[0], cur[1])}>${key(cand[0], cand[1])}`;
+            if (used.has(step)) continue;
+            found = cand;
+            used.add(step);
+            used.add(`${key(cand[0], cand[1])}>${key(cur[0], cur[1])}`);
+            break;
+          }
+          if (!found) break;
+          prev = cur;
+          cur = found;
+        }
+        if (loop.length > 12) {
+          contours.push(loop.map((pt) => [pt[0] - 1, pt[1] - 1]));
+        }
+      }
+    }
+    contours.sort((a, b) => b.length - a.length);
+    return contours;
+  }
+
+  function simplifyPath(points, epsilon) {
+    if (points.length < 4) return points;
+    const sq = epsilon * epsilon;
+    const keep = new Uint8Array(points.length);
+    keep[0] = 1;
+    keep[points.length - 1] = 1;
+    const stack = [[0, points.length - 1]];
+    while (stack.length) {
+      const [start, end] = stack.pop();
+      const ax = points[start][0];
+      const ay = points[start][1];
+      const bx = points[end][0];
+      const by = points[end][1];
+      const dx = bx - ax;
+      const dy = by - ay;
+      const len = dx * dx + dy * dy || 1;
+      let maxD = 0;
+      let idx = -1;
+      for (let i = start + 1; i < end; i += 1) {
+        const t = Math.max(0, Math.min(1, ((points[i][0] - ax) * dx + (points[i][1] - ay) * dy) / len));
+        const px = ax + t * dx;
+        const py = ay + t * dy;
+        const d = (points[i][0] - px) ** 2 + (points[i][1] - py) ** 2;
+        if (d > maxD) {
+          maxD = d;
+          idx = i;
+        }
+      }
+      if (idx >= 0 && maxD > sq) {
+        keep[idx] = 1;
+        stack.push([start, idx], [idx, end]);
+      }
+    }
+    return points.filter((_, i) => keep[i]);
+  }
+
+  function contourToPath(points) {
+    if (!points.length) return '';
+    const cmds = [`M ${points[0][0].toFixed(2)} ${points[0][1].toFixed(2)}`];
+    for (let i = 1; i < points.length; i += 1) {
+      cmds.push(`L ${points[i][0].toFixed(2)} ${points[i][1].toFixed(2)}`);
+    }
+    cmds.push('Z');
+    return cmds.join(' ');
+  }
+
+  function traceLogoPath(img) {
+    const sample = sampleAlpha(img);
+    if (!sample.transparent) {
+      return { d: roundedRectPath(sample.w, sample.h), w: sample.w, h: sample.h };
+    }
+    const contours = marchingContours(sample.alpha, sample.w, sample.h, 28);
+    const kept = contours
+      .map((loop) => simplifyPath(loop, 1.15))
+      .filter((loop) => loop.length >= 8)
+      .slice(0, 4);
+    if (!kept.length) return { d: roundedRectPath(sample.w, sample.h), w: sample.w, h: sample.h };
+    return { d: kept.map(contourToPath).join(' '), w: sample.w, h: sample.h };
+  }
+
+  function ensureLogoOutline() {
+    if (logoOutline) return logoOutline;
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('class', 'kip-outline-svg logo-outline-svg');
+    svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('focusable', 'false');
+    const defs = document.createElementNS(NS, 'defs');
+    const goldId = `logo-gold-glow-${Math.random().toString(36).slice(2, 8)}`;
+    const headId = `logo-head-glow-${Math.random().toString(36).slice(2, 8)}`;
+    const goldFilter = document.createElementNS(NS, 'filter');
+    goldFilter.setAttribute('id', goldId);
+    goldFilter.setAttribute('x', '-30%');
+    goldFilter.setAttribute('y', '-30%');
+    goldFilter.setAttribute('width', '160%');
+    goldFilter.setAttribute('height', '160%');
+    const goldBlur = document.createElementNS(NS, 'feGaussianBlur');
+    goldBlur.setAttribute('stdDeviation', '15');
+    goldFilter.appendChild(goldBlur);
+    defs.appendChild(goldFilter);
+    const headFilter = document.createElementNS(NS, 'filter');
+    headFilter.setAttribute('id', headId);
+    headFilter.setAttribute('x', '-30%');
+    headFilter.setAttribute('y', '-30%');
+    headFilter.setAttribute('width', '160%');
+    headFilter.setAttribute('height', '160%');
+    const headBlur = document.createElementNS(NS, 'feGaussianBlur');
+    headBlur.setAttribute('stdDeviation', '5.5');
+    headFilter.appendChild(headBlur);
+    const merge = document.createElementNS(NS, 'feMerge');
+    const n1 = document.createElementNS(NS, 'feMergeNode');
+    n1.setAttribute('in', 'blur');
+    const n2 = document.createElementNS(NS, 'feMergeNode');
+    n2.setAttribute('in', 'SourceGraphic');
+    merge.append(n1, n2);
+    headFilter.appendChild(merge);
+    defs.appendChild(headFilter);
+    svg.appendChild(defs);
+    const layers = [
+      { cls: 'kip-base' },
+      { cls: 'kip-comet kip-aura', filter: `url(#${goldId})` },
+      { cls: 'kip-comet kip-tail' },
+      { cls: 'kip-comet kip-mid' },
+      { cls: 'kip-comet kip-head', filter: `url(#${headId})` }
+    ];
+    for (const layerDef of layers) {
+      const path = document.createElementNS(NS, 'path');
+      path.setAttribute('class', layerDef.cls);
+      path.setAttribute('pathLength', '1000');
+      if (layerDef.filter) path.setAttribute('filter', layerDef.filter);
+      svg.appendChild(path);
+    }
+    layer.insertBefore(svg, logoImg);
+    logoOutline = svg;
+    return svg;
+  }
+
+  function refreshOutline() {
+    if (!logoImg.naturalWidth) return;
+    if (outlineSrc === logoImg.src && logoOutline) {
+      scaleOutlineStroke();
       return;
     }
-    const value = `url("${mask}")`;
-    trace.style.maskImage = value;
-    trace.style.webkitMaskImage = value;
+    const traced = traceLogoPath(logoImg);
+    const svg = ensureLogoOutline();
+    svg.setAttribute('viewBox', `0 0 ${traced.w} ${traced.h}`);
+    svg.querySelectorAll('path').forEach((path) => path.setAttribute('d', traced.d));
+    outlineSrc = logoImg.src;
+    scaleOutlineStroke();
+  }
+
+  function scaleOutlineStroke() {
+    if (!logoOutline || !logo) return;
+    const vb = logoOutline.viewBox.baseVal;
+    const span = Math.max(vb.width, vb.height, 1);
+    const display = Math.max(logo.w, logo.h, 1);
+    const unit = span / display;
+    const set = (sel, px) => {
+      logoOutline.querySelectorAll(sel).forEach((node) => {
+        node.style.strokeWidth = `${Math.max(0.6, px * unit)}`;
+      });
+    };
+    set('.kip-base', 1.4);
+    set('.kip-aura', 8);
+    set('.kip-tail', 2.6);
+    set('.kip-mid', 2.2);
+    set('.kip-head', 1.8);
   }
 
   function paintLogo() {
@@ -221,6 +440,7 @@ export function mountScene(host, options = {}) {
     setOutlineHidden(show);
     if (!show) {
       selected = false;
+      if (logoOutline) logoOutline.hidden = true;
       paintSelected();
       return;
     }
@@ -228,14 +448,16 @@ export function mountScene(host, options = {}) {
       logoImg.dataset.src = logo.src;
       logoImg.src = logo.src;
     } else {
-      refreshTrace();
+      refreshOutline();
     }
     layer.style.left = `${logo.x}px`;
     layer.style.top = `${logo.y}px`;
     layer.style.width = `${logo.w}px`;
     layer.style.height = `${logo.h}px`;
     layer.style.opacity = String(clamp(logo.opacity, 0, 100) / 100);
+    if (logoOutline) logoOutline.hidden = false;
     paintSelected();
+    scaleOutlineStroke();
   }
 
   function emit(commit) {
@@ -443,7 +665,7 @@ export function mountScene(host, options = {}) {
     requestAnimationFrame(fit);
   }
 
-  logoImg.addEventListener('load', refreshTrace);
+  logoImg.addEventListener('load', refreshOutline);
 
   const observer = new ResizeObserver(() => fit());
   observer.observe(host);
